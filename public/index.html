@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Realtime Chat</title>
+</head>
+
+<body>
+
+<h2>Realtime Chat App</h2>
+
+<input id="username" placeholder="Enter username">
+<input id="room" placeholder="Enter room">
+<button onclick="login(); joinRoom()">Join Room</button>
+
+<hr>
+
+<input id="message" placeholder="Type message">
+<button onclick="sendMessage()">Send</button>
+
+<ul id="chat"></ul>
+
+<script src="/socket.io/socket.io.js"></script>
+
+<script>
+
+const socket = io();
+
+let currentRoom = "";
+let user = "";
+
+// NEW LOGIN FUNCTION
+async function login() {
+  const username = document.getElementById("username").value;
+
+  await fetch("/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username })
+  });
+}
+
+function joinRoom() {
+  user = document.getElementById("username").value;
+  currentRoom = document.getElementById("room").value;
+
+  socket.emit("join_room", currentRoom);
+}
+
+function sendMessage() {
+  const message = document.getElementById("message").value;
+
+  socket.emit("send_message", {
+    room: currentRoom,
+    message: message,
+    user: user
+  });
+}
+
+socket.on("receive_message", (data) => {
+  const li = document.createElement("li");
+  li.textContent = `${data.user}: ${data.message} (${data.time})`;
+
+  document.getElementById("chat").appendChild(li);
+});
+
+</script>
+
+</body>
+</html>
