@@ -1,3 +1,5 @@
+require("dotenv").config();
+
 const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
@@ -6,7 +8,7 @@ const cors = require("cors");
 
 const authRoutes = require("./routes/auth");
 const chatSocket = require("./sockets/chat");
-const authMiddleware = require("./middleware/authMiddleware"); // added
+const authMiddleware = require("./middleware/authMiddleware");
 
 const app = express();
 const server = http.createServer(app);
@@ -18,7 +20,7 @@ app.use(express.json());
 
 app.use(
   session({
-    secret: "chat-secret",
+    secret: process.env.SESSION_SECRET || "dev-secret-change-in-production",
     resave: false,
     saveUninitialized: true,
   })
@@ -26,7 +28,6 @@ app.use(
 
 app.use("/auth", authRoutes);
 
-// protected route (added)
 app.get("/protected", authMiddleware, (req, res) => {
   res.json({
     message: "You are authenticated",
@@ -38,7 +39,7 @@ app.use(express.static("public"));
 
 chatSocket(io);
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 server.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
